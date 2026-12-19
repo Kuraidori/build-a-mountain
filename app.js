@@ -375,6 +375,24 @@ function updateDayDots() {
   });
 }
 
+function renderNumberOptions(min, max, selectedValue) {
+  const selStr = selectedValue !== undefined && selectedValue !== null ? String(selectedValue).trim() : "";
+  const hasSel = selStr !== "";
+  let inRange = false;
+  let opts = `<option value=""${hasSel ? "" : " selected"}>Select</option>`;
+  for (let i = min; i <= max; i++) {
+    const s = String(i);
+    const isSel = hasSel && selStr === s;
+    if (isSel) inRange = true;
+    opts += `<option value="${s}"${isSel ? " selected" : ""}>${s}</option>`;
+  }
+  if (hasSel && !inRange) {
+    const esc = escapeHtml(selStr);
+    opts += `<option value="${esc}" selected>${esc}</option>`;
+  }
+  return opts;
+}
+
 function renderDay() {
   const plan = PLAN[currentDay];
   const container = document.getElementById("workoutContainer");
@@ -412,15 +430,11 @@ function renderDay() {
             <div class="input-grid-2">
               <div class="field">
                 <label class="field-label" for="full_${escapeHtml(ex.id)}">Full Reps</label>
-                <input id="full_${escapeHtml(ex.id)}" type="number" inputmode="numeric" min="0" max="200" placeholder="28" value="${escapeHtml(
-                  data.full
-                )}" data-ex="${escapeHtml(ex.id)}" data-field="full" />
+                <select id="full_${escapeHtml(ex.id)}" class="${data.full === "" ? "is-placeholder" : ""}" data-ex="${escapeHtml(ex.id)}" data-field="full">${renderNumberOptions(0, 80, data.full)}</select>
               </div>
               <div class="field">
                 <label class="field-label" for="part_${escapeHtml(ex.id)}">Partials</label>
-                <input id="part_${escapeHtml(ex.id)}" type="number" inputmode="numeric" min="0" max="100" placeholder="6" value="${escapeHtml(
-                  data.partial
-                )}" data-ex="${escapeHtml(ex.id)}" data-field="partial" />
+                <select id="part_${escapeHtml(ex.id)}" class="${data.partial === "" ? "is-placeholder" : ""}" data-ex="${escapeHtml(ex.id)}" data-field="partial">${renderNumberOptions(0, 40, data.partial)}</select>
               </div>
             </div>
             <p class="progression-hint ${prog.cls}" data-prog-hint="${escapeHtml(ex.id)}">${escapeHtml(prog.text)}</p>
@@ -528,13 +542,14 @@ function renderDay() {
 }
 
 function bindDayEvents(container) {
-  // Update in place so iOS keyboard focus is never lost while typing
-  container.querySelectorAll("input[data-ex]").forEach((el) => {
+  // Update in place so progression hints and counters refresh immediately
+  container.querySelectorAll("select[data-ex]").forEach((el) => {
     const handler = (e) => {
       const id = e.target.dataset.ex;
       const field = e.target.dataset.field;
       const val = e.target.value;
       updateExData(id, field, val);
+      e.target.classList.toggle("is-placeholder", val === "");
       if (field === "full") {
         const hintEl = container.querySelector(`[data-prog-hint="${id}"]`);
         if (hintEl) {
@@ -546,7 +561,7 @@ function bindDayEvents(container) {
       updateDayDots();
       syncCurrentWeekHistory();
     };
-    el.addEventListener("input", handler);
+    el.addEventListener("change", handler);
   });
 
   container.querySelectorAll("button[data-toggle]").forEach((btn) => {

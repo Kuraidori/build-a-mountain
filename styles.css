@@ -399,6 +399,7 @@ body.modal-open {
   margin-bottom: 4px;
 }
 
+select,
 input[type="number"],
 input[type="text"] {
   width: 100%;
@@ -416,10 +417,26 @@ input[type="text"] {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+select {
+  font-variant-numeric: tabular-nums;
+  padding-right: 30px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 14px) calc(50% - 1px), calc(100% - 9px) calc(50% - 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.is-placeholder {
+  color: var(--text-secondary);
+}
+
 input[type="number"] {
   font-variant-numeric: tabular-nums;
 }
 
+select:focus,
 input[type="number"]:focus,
 input[type="text"]:focus {
   border-color: var(--accent);
