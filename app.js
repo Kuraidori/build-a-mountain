@@ -521,6 +521,10 @@ function renderDay() {
   container.innerHTML = html;
   bindDayEvents(container);
   updateDayDots();
+  const actionsBar = document.getElementById("actionsBar");
+  if (actionsBar) {
+    actionsBar.hidden = currentDay !== "fri";
+  }
 }
 
 function bindDayEvents(container) {

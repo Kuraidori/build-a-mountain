@@ -552,6 +552,10 @@ input::placeholder {
   padding: 8px 14px 16px;
 }
 
+.actions-bar[hidden] {
+  display: none;
+}
+
 .btn-secondary-full {
   width: 100%;
   min-height: 48px;
