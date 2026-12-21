@@ -122,8 +122,8 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function getInitialDay() {
-  const jsDay = new Date().getDay();
+function getInitialDay(date = new Date()) {
+  const jsDay = date.getDay();
   const map = { 1: "mon", 2: "tue", 3: "wed", 4: "thu", 5: "fri" };
   return map[jsDay] || "mon";
 }
@@ -132,6 +132,7 @@ let state = loadState();
 let prefs = loadPrefs();
 let history = loadHistory();
 let currentDay = getInitialDay();
+let lastSyncedDate = formatLocalDate(new Date());
 
 let timerInterval = null;
 let timerEndTime = null;
@@ -361,6 +362,22 @@ function syncCurrentWeekHistory(now = new Date()) {
   }
   saveHistory();
   updateStatsUI(now);
+}
+
+function syncDayToToday(now = new Date()) {
+  const todayDate = formatLocalDate(now);
+  const rolledOver = checkWeekRollover(now);
+  const dateChanged = todayDate !== lastSyncedDate;
+  if (!rolledOver && !dateChanged) {
+    return false;
+  }
+  lastSyncedDate = todayDate;
+  currentDay = getInitialDay(now);
+  if (rolledOver) {
+    syncCurrentWeekHistory(now);
+  }
+  renderDay();
+  return true;
 }
 
 function dayHasData(day) {
@@ -835,18 +852,20 @@ document.getElementById("btn60").addEventListener("click", () => startTimer(60))
 document.getElementById("btn90").addEventListener("click", () => startTimer(90));
 document.getElementById("btnStop").addEventListener("click", stopTimer);
 
+function handleAppResume() {
+  syncDayToToday();
+  if (timerEndTime) {
+    updateTimerUI();
+  }
+}
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
-    if (checkWeekRollover()) {
-      currentDay = getInitialDay();
-      syncCurrentWeekHistory();
-      renderDay();
-    }
-    if (timerEndTime) {
-      updateTimerUI();
-    }
+    handleAppResume();
   }
 });
+window.addEventListener("pageshow", handleAppResume);
+window.addEventListener("focus", handleAppResume);
 
 document.getElementById("copyLogBtn").addEventListener("click", async () => {
   const text = buildWeekLog();

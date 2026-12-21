@@ -1,4 +1,4 @@
-const CACHE_NAME = "x3-z2-v3";
+const CACHE_NAME = "x3-z2-v4";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
